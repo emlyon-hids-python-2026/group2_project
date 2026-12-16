@@ -2,6 +2,10 @@
 
 Python project that automates the consolidation and analysis of the emergency room data of **MetroCare Community Hospital** (Use Case 02, 2026 HIDS – Python programming class, emlyon).
 
+**Live app:** https://YOUR-APP-NAME.streamlit.app
+
+![Demo of the Streamlit app](docs/demo.gif)
+
 ## Context
 
 Until now, the hospital team consolidated and analysed its emergency room data by hand in Excel. This workflow led to manual errors and took a lot of time.
@@ -26,7 +30,7 @@ This project replaces that workflow with a Python pipeline that:
 | | Business questions 1 to 5 | ✅ Done | `business_questions()` |
 | 3. Graph analysis | Number of visits per gender, number of visits per department | ✅ Done | `business_questions()` and the Streamlit app |
 | 4. Export the analysis | Export the analysis tables and graphs to Excel / PNG | ✅ Done | `export_analysis()` → `outputs/`, and download buttons in the app |
-| Bonus: Streamlit app | Make the whole analysis available in a web page | ✅ Done | `scripts/app.py` (3 pages) |
+| Bonus: Streamlit app | Make the whole analysis available in a web page, deployed online | ✅ Done | `app/app.py` (3 pages), on Streamlit Community Cloud |
 
 ## Data
 
@@ -48,34 +52,43 @@ The two CSV files have the same columns, so they are **concatenated** (stacked).
 Project/
 ├── data/                     # source files and exported Excel (not tracked by Git)
 ├── outputs/                  # exported analysis: Excel tables and PNG charts
-├── scripts/
+├── docs/
+│   └── demo.gif              # short demo of the Streamlit app, shown at the top of this README
+├── scripts/                  # data cleaning and analysis (kept step by step to show the progression)
 │   ├── download_data.py      # downloads the course dataset into data/
 │   ├── Base_Project.py       # first version: the whole analysis, cell by cell
 │   ├── Final_script.py       # the same analysis, organised into reusable functions
-│   ├── Reduced_script.py     # short script that runs the analysis with a few lines
-│   ├── app.py                # Streamlit app: entry point (sidebar + navigation)
-│   ├── app_utils.py          # Streamlit app: cached loading, answers, charts, exports
-│   ├── requirements.txt      # dependencies for an online deployment (Streamlit Cloud)
-│   └── views/                # Streamlit app: one file per page
+│   └── Reduced_script.py     # short script that runs the analysis with a few lines
+├── app/                      # Streamlit app (kept separate from the data-cleaning scripts)
+│   ├── app.py                # entry point (sidebar + navigation)
+│   ├── app_utils.py          # cached loading, answers, charts, exports (reuses Final_script.py)
+│   └── views/                # one file per page
 │       ├── presentation.py   #   page 1 - project overview
 │       ├── questions.py      #   page 2 - answers to the two teams
 │       └── data_and_charts.py#   page 3 - final table, charts and downloads
-├── pyproject.toml            # dependencies (managed with uv)
-└── uv.lock
+├── pyproject.toml            # dependencies (managed with uv), Python >= 3.14
+└── uv.lock                   # exact versions of the dependencies (also used by Streamlit Cloud)
 ```
+
+The project is split in two parts, as in the course:
+- **`scripts/`** prepares the data and answers the questions (pandas, matplotlib);
+- **`app/`** only displays the results in a web page. It imports the functions of `scripts/Final_script.py`, so no calculation is written twice.
 
 ### How the code evolved
 
 1. **`Base_Project.py`**: the first working version, written step by step in `# %%` cells.
 2. **`Final_script.py`**: the repeated steps were turned into functions (loading, cleaning, questions, charts), so the same code is written only once.
 3. **`Reduced_script.py`**: thanks to these functions, the whole analysis now runs with a few lines.
-4. **Streamlit app (`app.py`, `app_utils.py`, `views/`)**: the same functions in a web page, so anyone can read the answers, see the charts and download the exports without writing code. The app imports `Final_script.py`: no calculation is written twice.
+4. **Streamlit app (`app/`)**: the same functions in a web page, so anyone can read the answers, see the charts and download the exports without writing code. The app imports `Final_script.py`: no calculation is written twice.
+5. **Deployment**: the app was moved to its own `app/` folder and published on Streamlit Community Cloud.
+
+All the intermediate versions are kept on purpose: they show how the project was built step by step.
 
 ## Installation
 
 ```bash
-git clone https://github.com/arthur-maire/Project.git
-cd Project
+git clone https://github.com/emlyon-hids-python-2026/group2_project.git
+cd group2_project
 uv sync
 ```
 
@@ -139,12 +152,14 @@ export_analysis(original_dfs, df_final, output_dir="../outputs")
 From the project root:
 
 ```bash
-uv run streamlit run scripts/app.py
+uv run streamlit run app/app.py
 ```
 
 (`streamlit` and `altair` are already listed in `pyproject.toml`, so `uv sync` installs them.)
 
 The app opens at `http://localhost:8501`. Stop it with **Ctrl + C** in the terminal.
+
+You can also use the online version, with nothing to install: https://YOUR-APP-NAME.streamlit.app
 
 #### Data source (sidebar)
 
@@ -164,16 +179,28 @@ The app opens at `http://localhost:8501`. Stop it with **Ctrl + C** in the termi
 | File | Role |
 |---|---|
 | `app.py` | Sets up the page, builds the sidebar (data source), stores the tables in `st.session_state` so every page can use them, and declares the 3 pages with `st.navigation` |
-| `app_utils.py` | Calls the functions of `Final_script.py` (`load_csv_files`, `concatenate_dataframes`, `add_gender_description`, `export_analysis`). Loading and exports are cached with `@st.cache_data`, so the files are read only once. Also holds the small helpers for the answers and the Altair bar charts |
+| `app_utils.py` | Adds `scripts/` to Python's search path (`sys.path`), then calls the functions of `Final_script.py` (`load_csv_files`, `concatenate_dataframes`, `add_gender_description`, `export_analysis`). Loading and exports are cached with `@st.cache_data`, so the files are read only once. Also holds the small helpers for the answers and the Altair bar charts |
 | `views/*.py` | One file per page, only display code |
+
+All three are in the `app/` folder.
 
 Streamlit re-runs the script from top to bottom at each click: the cache and `st.session_state` keep the data in memory between runs.
 
 #### Deploy online (Streamlit Community Cloud)
 
+The app is online at **https://YOUR-APP-NAME.streamlit.app**. To deploy it again:
+
 1. Push the project to GitHub.
-2. On [share.streamlit.io](https://share.streamlit.io), create an app with **Main file path** = `scripts/app.py`. The dependencies are read from `scripts/requirements.txt`.
-3. The `data/` folder is not tracked by Git, so the online app starts in **Upload my own files** mode. To show the course data directly, put the 3 files in a `scripts/data/` folder and commit them: the app also looks there.
+2. On [share.streamlit.io](https://share.streamlit.io), click **Create app** and fill in:
+   - **Repository**: `emlyon-hids-python-2026/group2_project`
+   - **Branch**: `main`
+   - **Main file path**: `app/app.py`
+3. In **Advanced settings**, choose **Python 3.14**. Streamlit Cloud does not offer 3.15 yet, which is why `pyproject.toml` asks for `>=3.14`.
+4. Click **Deploy**. The dependencies are installed automatically from `uv.lock`, at the root of the project.
+
+Every new push on `main` updates the online app.
+
+The `data/` folder is not tracked by Git, so the online app starts in **Upload my own files** mode: upload the 2 ER CSV files and the mapping table from the sidebar. To show the course data directly, put the 3 files in an `app/data/` folder and commit them: the app also looks there.
 
 ## Functions (`scripts/Final_script.py`)
 
@@ -217,7 +244,20 @@ Notes:
 
 ## Tools
 
-Python 3.15, pandas, matplotlib, openpyxl, Streamlit, Altair, uv.
+Python 3.14+ (developed with 3.15, deployed with 3.14), pandas, matplotlib, openpyxl, Streamlit, Altair, uv, Ruff.
+
+## Commit conventions
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(optional scope): short description`, in English, with an imperative verb.
+
+| Type | Used for | Example from this project |
+|---|---|---|
+| `feat` | a new feature | `feat: add Makefile` |
+| `fix` | a bug fix | `fix(app): import Final_script from the scripts folder` |
+| `refactor` | reorganising code without changing what it does | `refactor(app): move the Streamlit app to an app folder` |
+| `docs` | documentation | `docs: add live app link and demo GIF to README` |
+| `build` | dependencies and installation | `build: support Python 3.14 for Streamlit Cloud` |
+| `chore` | maintenance | `chore: remove check_clone subproject` |
 
 ## Author
 
