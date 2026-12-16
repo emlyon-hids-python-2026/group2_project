@@ -5,12 +5,21 @@ Final_script.py (load / concatenate / merge / export).
 """
 
 import io
+import sys
 import tempfile
 from pathlib import Path
 
 import altair as alt
 import pandas as pd
 import streamlit as st
+
+# ---------- Paths ----------
+APP_DIR = Path(__file__).resolve().parent  # Project/app
+PROJECT_DIR = APP_DIR.parent  # Project
+
+# The data-cleaning functions live in Project/scripts: tell Python to look there too
+sys.path.append(str(PROJECT_DIR / "scripts"))
+
 from Final_script import (
     add_gender_description,
     concatenate_dataframes,
@@ -18,11 +27,9 @@ from Final_script import (
     load_csv_files,
 )
 
-# ---------- Paths ----------
-SCRIPTS_DIR = Path(__file__).resolve().parent
-# The project keeps its data in ../data (same as Reduced_script.py).
+# The project keeps its data in Project/data (same as Reduced_script.py).
 # We also accept a "data" folder next to the app, handy for an online deployment.
-CANDIDATE_DATA_DIRS = [SCRIPTS_DIR.parent / "data", SCRIPTS_DIR / "data"]
+CANDIDATE_DATA_DIRS = [PROJECT_DIR / "data", APP_DIR / "data"]
 
 ER_FILE_NAMES = ["HospitalER-Part1.csv", "HospitalER-Part2.csv"]
 MAPPING_FILE_NAME = "Mapping_Table_Hospital.xlsx"
