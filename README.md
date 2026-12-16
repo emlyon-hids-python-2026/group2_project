@@ -2,7 +2,7 @@
 
 Python project that automates the consolidation and analysis of the emergency room data of **MetroCare Community Hospital** (Use Case 02, 2026 HIDS – Python programming class, emlyon).
 
-**Live app:** https://YOUR-APP-NAME.streamlit.app
+**Live app:** https://first-python-project-emlyon.streamlit.app/
 
 ![Demo of the Streamlit app](docs/demo.gif)
 
@@ -159,7 +159,7 @@ uv run streamlit run app/app.py
 
 The app opens at `http://localhost:8501`. Stop it with **Ctrl + C** in the terminal.
 
-You can also use the online version, with nothing to install: https://YOUR-APP-NAME.streamlit.app
+You can also use the online version, with nothing to install: hfirst-python-project-emlyon.streamlit.app
 
 #### Data source (sidebar)
 
@@ -188,7 +188,7 @@ Streamlit re-runs the script from top to bottom at each click: the cache and `st
 
 #### Deploy online (Streamlit Community Cloud)
 
-The app is online at **https://YOUR-APP-NAME.streamlit.app**. To deploy it again:
+The app is online at **first-python-project-emlyon.streamlit.app**. To deploy it again:
 
 1. Push the project to GitHub.
 2. On [share.streamlit.io](https://share.streamlit.io), click **Create app** and fill in:
