@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Arthur Maire", email = "arthur.maire@edu.em-lyon.com" }
 ]
-requires-python = ">=3.15"
+requires-python = ">=3.14"
 dependencies = [
     "altair>=6.3.0",
     "ipykernel>=7.4.0",
